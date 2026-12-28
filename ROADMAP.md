@@ -25,3 +25,22 @@ Build a personal, vertical feed for AI, ML, computer science, systems, gaming te
 10. Evaluate ranking by topic, diversity and save rate against the baseline. Monitor ingestion failures and costs. Rehearse rollback and recovery before beta. Consider subscriptions only after measuring repeat use and validating billing cancellation.
 
 Deliver in order. Each checkpoint includes runnable instructions, regression checks and a verified GitHub commit. Keep raw downloads and model files under ignored artifacts/.
+
+## Implementation review · 28 December 2026
+
+| Phase | Working locally | Still to validate or extend |
+| --- | --- | --- |
+| 1 | Persistent accounts, migration, four scheduled feeds, ranking and review | Broader source coverage, user-selected subscriptions and real relevance labels |
+| 2 | Source follows, project suggestions, ordered saves, drafts and sharing clients | Native iOS/Android builds and installed-extension authentication. Site-level follows cannot distinguish creators sharing one hostname |
+| 3 | Daily list, side-by-side notes, event metadata, cited extracts, full-text and optional concept retrieval | Learned embeddings, richer article analysis, automatic event extraction and scheduled notifications |
+| 4 | Private group grants, bio, moderation, account controls, local metrics and restore rehearsal | Hosting hardening, operational alerts, cost monitoring, real retention data, rollback drill and billing validation |
+
+### Reproducible checks
+
+- Docker Compose built web, API and worker images. PostgreSQL 16 with pgvector and Redis 7 backed the stack. First production sync added 75 records. The arXiv feed was empty.
+- Four pytest cases exercised import idempotence and logout, feed replay, keyword and concept matches, and cross-user access including revoked grants, moderation and deletion.
+- Chrome at 390 × 844 passed the production journey including expired event labels, cited note lookup and account deletion. A mock Chrome storage test checked offline queue retry and removal. Run node --test capture.test.cjs for the latter.
+- Run node evaluate.mjs with Node 24+. The synthetic 20-item fixture ranks 10 Systems items in the first ten versus six for chronology. Both have four distinct creators. This checks the explicit preference rule only. No claim about human engagement follows from this fixture.
+- Compare For you with Latest using Reset stats before each run. Session stats count unique visible URLs, repeat titles, sources, hides and newly saved cards. They stay in memory and clear on reload. Actual save rates require real reading sessions.
+
+The product is a local beta. No public infrastructure, payment processing or social-network automation has been enabled.

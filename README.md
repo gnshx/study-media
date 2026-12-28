@@ -1,6 +1,6 @@
 # Study Media
 
-Start the local stack with `docker compose up --build` and open http://127.0.0.1:3000. Register a lowercase username, then open Library & interests to load examples or import a JSON export. Imports skip existing URLs and initialize preferences only once. For migration, use Export for migration on the original prototype at its original browser address. Serve only the three legacy files from a separate directory.
+Start the local stack with `docker compose up --build` and open http://127.0.0.1:3000. Register a lowercase username, then open Library & interests to load examples or import a JSON export. Imports skip existing URLs and initialize preferences only once. For migration, use Export for migration on the original prototype at its original browser address. Serve only the two legacy files (index.html and feed.js) from a separate directory.
 
 For development run PostgreSQL 16 with pgvector, set DATABASE_URL to a disposable PostgreSQL database, install requirements.txt in Python 3.12 and run `python api.py && uvicorn api:app --port 8766`. In another terminal run `npm ci && npm run dev`. Check with `pytest -q`, `npm run build` and `npm test`. See [roadmap](ROADMAP.md).
 
@@ -30,7 +30,7 @@ Follow a feed or link hostname inside Study Media. Edit details to assign a coll
 
 The mobile/ Expo companion requires a native development build. Run npm ci there, set EXPO_PUBLIC_STUDY_URL to a phone-accessible trusted deployment, then run npx expo run:android or npx expo run:ios. Sharing a link opens a confirmation screen before prefilling Add link. Native device validation is pending.
 
-Run npm run journey against a local test instance with Chrome installed. It creates a disposable account and checks capture, following, collection saves, hiding and restoring at phone width.
+Run npm run journey against a local test instance with Chrome installed. It creates a disposable account and checks capture, following, collection saves, hiding, restoring, expired deadlines, research and deletion at phone width.
 
 ## Research desk
 

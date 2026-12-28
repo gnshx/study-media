@@ -28,3 +28,14 @@ def test_replay(client):
         raw=f'<rss version="2.0"><channel><item><link>https://example.org/{name}</link><title>Unity game engine</title></item></channel></rss>'.encode()
         assert ingest(db,name,raw)==1 and ingest(db,name,raw)==0
         db.rollback()
+
+def test_research(client):
+    doc=dict(title='CUDA tuning',url='https://example.com',saved=True,extra={'notes':'Test batches'})
+    client.post('/api/item',json=doc).raise_for_status()
+    def ask(text,semantic=False):
+        return client.post('/api/research',json=dict(question=text,semantic=semantic)).json()
+    assert ask('batches')[0]['url']=='https://example.com/'
+    assert not ask('GPU') and not ask('unrelated',True)
+    assert ask('GPU',True)[0]['exact']==False
+    client.post('/api/item',json=dict(doc,hidden=True))
+    assert not ask('CUDA')

@@ -31,3 +31,7 @@ Follow a feed or link hostname inside Study Media. Edit details to assign a coll
 The mobile/ Expo companion requires a native development build. Run npm ci there, set EXPO_PUBLIC_STUDY_URL to a phone-accessible trusted deployment, then run npx expo run:android or npx expo run:ios. Sharing a link opens a confirmation screen before prefilling Add link. Native device validation is pending.
 
 Run npm run journey against a local test instance with Chrome installed. It creates a disposable account and checks capture, following, collection saves, hiding and restoring at phone width.
+
+## Research desk
+
+Save resources, then add your own notes and event metadata in Edit details. Use the original registration page for an event URL. The brief lists up to five ranked resources and omits expired events. Compare shows titles, project context, notes and topic-based experiments. Research returns cited extracts from your saved notes and titles, without fetching article bodies or sending data to a model. Keyword search is the default. Optional pgvector search uses ten hand-defined concept dimensions (see research.py), not learned embeddings. For example the test query GPU retrieves CUDA only in concept mode. This small fixture does not establish general relevance. Older rows get vectors the next time you edit them.

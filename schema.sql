@@ -17,3 +17,5 @@ create table if not exists assignments(
 create table if not exists feedback(
  owner text,url text,saved boolean,hidden boolean, primary key(owner,url),
  foreign key(owner,url) references items on delete cascade);
+alter table items add column if not exists embedding vector(10);
+create index if not exists research_docs on items using gin(to_tsvector('english',title||' '||coalesce(extra->>'notes','')));

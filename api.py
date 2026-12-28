@@ -1,3 +1,4 @@
+from research import vector,search
 import os, secrets, hashlib, re
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qsl, urlencode
@@ -92,10 +93,11 @@ def put(db,name,item,update):
     creator=urlsplit(url).hostname
     known=db.execute('select creator from catalog where url=%s',(url,)).fetchone()
     if known: creator=known['creator']
-    if not db.execute('insert into items values(%s,%s,%s,%s,%s,%s) on conflict do nothing',
+    if not db.execute('insert into items(owner,url,title,creator,published,extra) values(%s,%s,%s,%s,%s,%s) on conflict do nothing',
                       (name,url,item.title,creator,item.published or datetime.now(timezone.utc),Jsonb(item.extra))).rowcount:
         if not update: return
         db.execute('update items set extra=%s,title=%s where owner=%s and url=%s',(Jsonb(item.extra),item.title,name,url))
+    db.execute('update items set embedding=%s::vector where owner=%s and url=%s',(str(vector(item.title+' '+item.extra.get('notes',''))),name,url))
     db.execute('insert into assignments values(%s,%s,%s,%s) on conflict(owner,url) do update set topic=excluded.topic,project=excluded.project',
                (name,url,item.topic,item.project))
     db.execute('insert into feedback values(%s,%s,%s,%s) on conflict(owner,url) do update set saved=excluded.saved,hidden=excluded.hidden',
@@ -128,3 +130,11 @@ def read(name=Depends(user),db=Depends(connection)):
                 sources=db.execute('select * from sources').fetchall(),**settings)
 
 if __name__=='__main__': migrate()
+
+class Question(BaseModel):
+    question:str=Field(min_length=1,max_length=300)
+    semantic:bool=False
+
+@app.post('/api/research')
+def research(data:Question,name=Depends(user),db=Depends(connection)):
+    return search(db,name,data.question,data.semantic)

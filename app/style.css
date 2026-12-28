@@ -12,3 +12,4 @@ h2{font-size:clamp(22px,4vw,32px);letter-spacing:-.04em;margin:12px 0}
 small{color:#48615b;font-weight:600}a{text-decoration:none;background:#d6f5b7}
 details{margin:16px 0}section{margin-top:12px}form{display:grid;gap:12px}dialog{margin:auto;width:410px}dialog::backdrop{background:#102d2866}
 article{--accent:#79ac84}button,a{font-size:14px}nav{margin:16px 0}input,textarea,select{min-width:0}textarea{padding:12px;border:1px solid #ccc;border-radius:10px;font:inherit}form{background:white;padding:16px;border-radius:14px}header{font-size:16px}footer{margin-top:16px}summary{font-weight:600}p{line-height:1.5;overflow-wrap:anywhere}[role=alert]{color:#9f3415}h1{font-size:38px}label{display:grid;gap:6px}
+article a,details p a{display:inline-block;overflow-wrap:anywhere}

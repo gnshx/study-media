@@ -1,0 +1,22 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_PASSWORD: study
+    volumes: [database:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres"]
+      interval: 3s
+      retries: 20
+  api:
+    build: {context: ., target: api}
+    environment: &env
+      DATABASE_URL: postgresql://postgres:study@db/postgres
+    depends_on:
+      db: {condition: service_healthy}
+  web:
+    build: {context: ., target: web}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+volumes:
+  database:

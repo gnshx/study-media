@@ -97,3 +97,9 @@ $('form').onsubmit=event=>{
   update()
 }
 render()
+const backup=element($('header'),'button','Export for migration',()=>{
+  const a=document.createElement('a')
+  a.download='study-v1.json'
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(state))
+  a.click()
+})

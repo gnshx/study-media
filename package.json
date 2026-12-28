@@ -1,0 +1,30 @@
+{
+  "name": "study-media",
+  "version": "1.0.0",
+  "description": "Personal learning feed",
+  "scripts": {
+    "test": "tsc --noEmit",
+    "build": "next build --webpack",
+    "dev": "next dev --webpack -H 127.0.0.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gnshx/study-media.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/gnshx/study-media/issues"
+  },
+  "homepage": "https://github.com/gnshx/study-media#readme",
+  "dependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "next": "^16.5.3",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2"
+  }
+}

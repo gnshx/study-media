@@ -1,4 +1,5 @@
 'use client'
+import {Community} from './community'
 import {useEffect,useState} from 'react'
 import {Research} from './research'
 import {topics,seeds} from './seeds'
@@ -36,7 +37,7 @@ export default function Home(){
  const results=all.filter(i=>(view!=='Saved'||!collection||collection===i.extra?.collection)&&(view!=='Following'||following.includes(i.creator))&&(view==='Hidden'?i.hidden:!i.hidden)&&(view!=='Saved'||i.saved)&&(view!=='Review'?i.topic!=='Review'||view==='Hidden':i.topic==='Review')&&(!topic||topic===i.topic)&&[i.title,i.project,i.url,i.creator].join(' ').toLowerCase().includes(query.toLowerCase()))
  const ranked=rank(results,items,interests,following,data.sources.map(s=>s.name))
  if(view==='Saved')ranked.sort((a,b)=>Number(a.i.extra?.position||0)-Number(b.i.extra?.position||0))
- return <main><header><strong>◩ Study Media · {data.name}</strong><button onClick={()=>act('logout')}>Sign out</button></header>
+ return <main><header><strong>◩ Study Media · {data.name}</strong><button onClick={async()=>{if(await act('logout'))location.reload()}}>Sign out</button></header>
  {message}
  <details><summary>Library & interests</summary>
  <section>{topics.map(t=><button key={t} aria-pressed={interests.includes(t)} onClick={()=>act('settings',{interests:toggle(interests,t),following})}>{t}</button>)}</section>
@@ -47,6 +48,7 @@ export default function Home(){
  <details key={capture} open={capture?true:undefined}><summary>Add link</summary><form onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const input=fields(form);if(await act('import',{items:[input]})){form.reset();captureLink('');location.hash=''}}}>
  <input required name="title" placeholder="Title"/><input required type="url" defaultValue={capture} name="url" placeholder="https://…"/>
  <select name="topic">{topics.map(t=><option key={t}>{t}</option>)}</select><input name="project" placeholder="Project"/><button>Add to feed</button></form></details>
+ <Community key={"account"+data.name} api={api} logout={()=>location.reload()}/>
  <Research key={data.name} items={items} brief={rank(all.filter(i=>!i.hidden&&i.topic!=='Review'&&(!i.extra?.deadline||Date.parse(i.extra.deadline)>Date.now())),items,interests,following,data.sources.map(s=>s.name)).map(r=>r.i)} ask={async(question,semantic)=>{try{return await api('research',{question,semantic})}catch(e){warn(String(e));return []}}}/>
  <h1>{view}</h1>
  <nav>{['For you','Following','Saved','Review','Hidden'].map(t=><button key={t} aria-pressed={view===t} onClick={()=>show(t)}>{t}</button>)}</nav>

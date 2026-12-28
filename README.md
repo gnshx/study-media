@@ -35,3 +35,11 @@ Run npm run journey against a local test instance with Chrome installed. It crea
 ## Research desk
 
 Save resources, then add your own notes and event metadata in Edit details. Use the original registration page for an event URL. The brief lists up to five ranked resources and omits expired events. Compare shows titles, project context, notes and topic-based experiments. Research returns cited extracts from your saved notes and titles, without fetching article bodies or sending data to a model. Keyword search is the default. Optional pgvector search uses ten hand-defined concept dimensions (see research.py), not learned embeddings. For example the test query GPU retrieves CUDA only in concept mode. This small fixture does not establish general relevance. Older rows get vectors the next time you edit them.
+
+## Private groups
+
+Under Study groups & account, grant a registered member access to an exact collection name. The group sees the owner bio, titles and complete URLs of visible saved links, including future additions. Private notes and drafts stay with the owner. Revoke removes access on the next fetch. Members can report links. A database administrator can assign the moderator flag on a verified account in users. Moderators can dismiss reports or block sharing of a link. Account deletion requires the password.
+
+## Operations
+
+Keep the development stack on loopback. Before public hosting configure managed secrets, TLS, HTTPS=1 for secure cookies, request size and rate limits, account recovery, monitored backups and moderation coverage. Back up with pg_dump -Fc and restore with pg_restore --exit-on-error into a fresh pgvector database. Verify counts before switching DATABASE_URL. Restore the previous app revision with its matching backup if a migration fails. The local restore rehearsal matched 2 test accounts, 2 private items and 75 catalog entries. Never commit database dumps.

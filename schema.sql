@@ -19,3 +19,15 @@ create table if not exists feedback(
  foreign key(owner,url) references items on delete cascade);
 alter table items add column if not exists embedding vector(10);
 create index if not exists research_docs on items using gin(to_tsvector('english',title||' '||coalesce(extra->>'notes','')));
+alter table users add column if not exists bio text not null default '';
+create table if not exists memberships(
+ owner text references users on delete cascade,collection text,member text references users on delete cascade,
+ primary key(owner,collection,member));
+create table if not exists reports(
+ id bigserial primary key, reporter text references users on delete cascade,
+ owner text,url text,reason text,status text default 'open',
+ foreign key(owner,url) references items on delete cascade);
+create table if not exists blocked(
+ owner text,url text,primary key(owner,url),
+ foreign key(owner,url) references items on delete cascade);
+alter table users add column if not exists moderator boolean not null default false;

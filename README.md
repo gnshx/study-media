@@ -19,3 +19,7 @@ With the server running, Node.js and Google Chrome installed, run the mobile smo
 npm ci
 node smoke.cjs
 ```
+
+## Discovery
+
+The Compose worker checks four fixed feeds hourly with a Redis lease per feed. It retries once, keeps ETags and limits downloads to 6 MB and 50 entries per source. Library & interests shows sync status. Review holds unclassified links until you edit their topic. The catalog is shared, edits and feedback are personal. The development smoke run on 28 December imported 50 Hugging Face posts, 10 vLLM releases and 15 Two Minute Papers videos. The arXiv feed returned no entries.

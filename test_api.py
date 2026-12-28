@@ -19,3 +19,12 @@ def test_import(client):
     assert client.post('/api/item',json=dict(title='bad',url='javascript:bad')).status_code==422
     client.post('/api/logout')
     assert client.get('/api/library').status_code==401
+
+def test_replay(client):
+    from worker import ingest
+    with connect() as db:
+        name=secrets.token_hex()
+        db.execute('insert into sources(name) values(%s)',(name,))
+        raw=f'<rss version="2.0"><channel><item><link>https://example.org/{name}</link><title>Unity game engine</title></item></channel></rss>'.encode()
+        assert ingest(db,name,raw)==1 and ingest(db,name,raw)==0
+        db.rollback()

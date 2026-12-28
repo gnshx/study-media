@@ -1,7 +1,7 @@
 'use client'
 import {useEffect,useState} from 'react'
 import {topics,seeds} from './seeds'
-type Item={url:string,title:string,topic:string,project?:string,creator:string,published:string,extra?:Record<string,string>,saved?:boolean,hidden?:boolean}
+import {rank,suggest,type Item} from './rank'
 type Data={name:string,items:Item[],catalog:Item[],sources:{name:string,error:string,synced:string}[],interests?:string[],following?:string[]}
 const fields=(f:HTMLFormElement)=>Object.fromEntries(new FormData(f)) as Record<string,string>
 export default function Home(){
@@ -30,9 +30,8 @@ export default function Home(){
  const all=[...items,...data.catalog.filter(i=>!urls.has(i.url))]
  const update=(i:Item,patch:Partial<Item>)=>act('item',{...i,...patch})
  const toggle=(list:string[],s:string)=>list.includes(s)?list.filter(x=>x!==s):[...list,s]
- const results=all.filter(i=>(view==='Hidden'?i.hidden:!i.hidden)&&(view!=='Saved'||i.saved)&&(view!=='Review'?i.topic!=='Review'||view==='Hidden':i.topic==='Review')&&(!topic||topic===i.topic)&&[i.title,i.project,i.url,i.creator].join(' ').toLowerCase().includes(query.toLowerCase()))
- const score=(i:Item)=>Number(interests.includes(i.topic))
- results.sort((a,b)=>score(b)-score(a))
+ const results=all.filter(i=>(view!=='Following'||following.includes(i.creator))&&(view==='Hidden'?i.hidden:!i.hidden)&&(view!=='Saved'||i.saved)&&(view!=='Review'?i.topic!=='Review'||view==='Hidden':i.topic==='Review')&&(!topic||topic===i.topic)&&[i.title,i.project,i.url,i.creator].join(' ').toLowerCase().includes(query.toLowerCase()))
+ const ranked=rank(results,items,interests,following,data.sources.map(s=>s.name))
  return <main><header><strong>◩ Study Media · {data.name}</strong><button onClick={()=>act('logout')}>Sign out</button></header>
  {message}
  <details><summary>Library & interests</summary>
@@ -45,13 +44,13 @@ export default function Home(){
  <input required name="title" placeholder="Title"/><input required type="url" name="url" placeholder="https://…"/>
  <select name="topic">{topics.map(t=><option key={t}>{t}</option>)}</select><input name="project" placeholder="Project"/><button>Add to feed</button></form></details>
  <h1>{view}</h1>
- <nav>{['For you','Saved','Review','Hidden'].map(t=><button key={t} aria-pressed={view===t} onClick={()=>show(t)}>{t}</button>)}</nav>
+ <nav>{['For you','Following','Saved','Review','Hidden'].map(t=><button key={t} aria-pressed={view===t} onClick={()=>show(t)}>{t}</button>)}</nav>
  <section><input type="search" placeholder="Search your feed" onChange={e=>search(e.target.value)}/><select aria-label="Topic" onChange={e=>filter(e.target.value)}><option value="">All topics</option>{topics.map(t=><option key={t}>{t}</option>)}</select></section>
  {!results.length&&<p>No matching links. Add a link or load starter links under Library & interests.</p>}
- {results.map(i=><article key={i.url}>
+ {ranked.map(({i,why})=><article key={i.url}>
  <small>{i.topic} / {i.creator} · {new Date(i.published).toLocaleDateString()}</small>
  <h2>{i.title}</h2><strong>{i.project}</strong>
- <details><summary>Why this link?</summary>{score(i)?'Selected interest':'Available in your feed'}</details>
+ <details><summary>Why this link?</summary>{why} · Sources alternate where possible.</details>
  <details><summary>Edit details</summary><form onSubmit={e=>{e.preventDefault();const {title,topic,project}=fields(e.currentTarget);update(i,{title,topic,project})}}>
  <input required name="title" defaultValue={i.title}/><select name="topic" defaultValue={i.topic}>{[...topics,'Review'].map(t=><option key={t}>{t}</option>)}</select>
  <input name="project" placeholder="Project" defaultValue={i.project}/><button>Update</button></form></details>

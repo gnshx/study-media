@@ -5,7 +5,8 @@
   "scripts": {
     "test": "tsc --noEmit",
     "build": "next build --webpack",
-    "dev": "next dev --webpack -H 127.0.0.1"
+    "dev": "next dev --webpack -H 127.0.0.1",
+    "journey": "node journey.cjs"
   },
   "repository": {
     "type": "git",

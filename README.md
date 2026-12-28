@@ -23,3 +23,11 @@ node smoke.cjs
 ## Discovery
 
 The Compose worker checks four fixed feeds hourly with a Redis lease per feed. It retries once, keeps ETags and limits downloads to 6 MB and 50 entries per source. Library & interests shows sync status. Review holds unclassified links until you edit their topic. The catalog is shared, edits and feedback are personal. The development smoke run on 28 December imported 50 Hugging Face posts, 10 vLLM releases and 15 Two Minute Papers videos. The arXiv feed returned no entries.
+
+## Following and capture
+
+Follow a feed or link hostname inside Study Media. Edit details to assign a collection and numeric position, review project suggestions or draft a comment privately. Post manually on the original site. Use one account per browser profile with the unpacked Chrome extension in extension/. Clicking its icon queues the current page locally for Review. The badge counts pending links. Every five minutes it retries against the currently signed-in account at 127.0.0.1:3000. Clear the extension queue before changing users. Never capture links containing access tokens.
+
+The mobile/ Expo companion requires a native development build. Run npm ci there, set EXPO_PUBLIC_STUDY_URL to a phone-accessible trusted deployment, then run npx expo run:android or npx expo run:ios. Sharing a link opens a confirmation screen before prefilling Add link. Native device validation is pending.
+
+Run npm run journey against a local test instance with Chrome installed. It creates a disposable account and checks capture, following, collection saves, hiding and restoring at phone width.

@@ -19,6 +19,8 @@ export default function Home(){
    try{await api(path,body);await refresh();return true}catch(e){warn(String(e));return false}
  }
  useEffect(()=>{refresh().catch(e=>warn(String(e)))},[])
+ const [collection,choose]=useState(''),[capture,captureLink]=useState('')
+ useEffect(()=>{const load=()=>captureLink(new URLSearchParams(location.hash.slice(1)).get('capture')||'');load();window.addEventListener('hashchange',load);return ()=>window.removeEventListener('hashchange',load)},[])
  const message=<p role="alert">{error}</p>
  if(!data)return <main><h1>Study Media</h1><p>A personal reading feed for computing, AI and game technology.</p>{message}
  <form onSubmit={e=>{e.preventDefault();const button=(e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;act('auth/'+button.value,fields(e.currentTarget))}}>
@@ -30,8 +32,9 @@ export default function Home(){
  const all=[...items,...data.catalog.filter(i=>!urls.has(i.url))]
  const update=(i:Item,patch:Partial<Item>)=>act('item',{...i,...patch})
  const toggle=(list:string[],s:string)=>list.includes(s)?list.filter(x=>x!==s):[...list,s]
- const results=all.filter(i=>(view!=='Following'||following.includes(i.creator))&&(view==='Hidden'?i.hidden:!i.hidden)&&(view!=='Saved'||i.saved)&&(view!=='Review'?i.topic!=='Review'||view==='Hidden':i.topic==='Review')&&(!topic||topic===i.topic)&&[i.title,i.project,i.url,i.creator].join(' ').toLowerCase().includes(query.toLowerCase()))
+ const results=all.filter(i=>(view!=='Saved'||!collection||collection===i.extra?.collection)&&(view!=='Following'||following.includes(i.creator))&&(view==='Hidden'?i.hidden:!i.hidden)&&(view!=='Saved'||i.saved)&&(view!=='Review'?i.topic!=='Review'||view==='Hidden':i.topic==='Review')&&(!topic||topic===i.topic)&&[i.title,i.project,i.url,i.creator].join(' ').toLowerCase().includes(query.toLowerCase()))
  const ranked=rank(results,items,interests,following,data.sources.map(s=>s.name))
+ if(view==='Saved')ranked.sort((a,b)=>Number(a.i.extra?.position||0)-Number(b.i.extra?.position||0))
  return <main><header><strong>◩ Study Media · {data.name}</strong><button onClick={()=>act('logout')}>Sign out</button></header>
  {message}
  <details><summary>Library & interests</summary>
@@ -40,21 +43,28 @@ export default function Home(){
  <a download="study.json" href={'data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({items,interests,following}))}>Export library</a>
  <label>Import JSON<input type="file" accept=".json" onChange={async e=>{try{const f=e.target.files?.[0];if(f)await act('import',JSON.parse(await f.text()))}catch{warn('Invalid JSON')}}}/></label></section>
  {data.sources.map(s=><p key={s.name}>{s.name} · {s.error||s.synced}</p>)}</details>
- <details><summary>Add link</summary><form onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const input=fields(form);if(await act('import',{items:[input]}))form.reset()}}>
- <input required name="title" placeholder="Title"/><input required type="url" name="url" placeholder="https://…"/>
+ <details key={capture} open={capture?true:undefined}><summary>Add link</summary><form onSubmit={async e=>{e.preventDefault();const form=e.currentTarget;const input=fields(form);if(await act('import',{items:[input]})){form.reset();captureLink('');location.hash=''}}}>
+ <input required name="title" placeholder="Title"/><input required type="url" defaultValue={capture} name="url" placeholder="https://…"/>
  <select name="topic">{topics.map(t=><option key={t}>{t}</option>)}</select><input name="project" placeholder="Project"/><button>Add to feed</button></form></details>
  <h1>{view}</h1>
  <nav>{['For you','Following','Saved','Review','Hidden'].map(t=><button key={t} aria-pressed={view===t} onClick={()=>show(t)}>{t}</button>)}</nav>
  <section><input type="search" placeholder="Search your feed" onChange={e=>search(e.target.value)}/><select aria-label="Topic" onChange={e=>filter(e.target.value)}><option value="">All topics</option>{topics.map(t=><option key={t}>{t}</option>)}</select></section>
+ {view==='Saved'&&<select aria-label="Collection" value={collection} onChange={e=>choose(e.target.value)}><option value="">All collections</option>{Array.from(new Set(items.map(x=>x.extra?.collection).filter(Boolean))).map(c=><option key={c}>{c}</option>)}</select>}
  {!results.length&&<p>No matching links. Add a link or load starter links under Library & interests.</p>}
  {ranked.map(({i,why})=><article key={i.url}>
  <small>{i.topic} / {i.creator} · {new Date(i.published).toLocaleDateString()}</small>
- <h2>{i.title}</h2><strong>{i.project}</strong>
+ <h2>{i.title}</h2><strong>{i.project||(suggest(i.title)&&'Suggested · '+suggest(i.title))}</strong>
+ {i.extra?.collection&&<p>{i.extra.collection} · #{i.extra.position||0}</p>}
+ {all.some(x=>x.url!==i.url&&x.title.toLowerCase().slice(0,40)===i.title.toLowerCase().slice(0,40))&&<p>Possible duplicate title</p>}
  <details><summary>Why this link?</summary>{why} · Sources alternate where possible.</details>
- <details><summary>Edit details</summary><form onSubmit={e=>{e.preventDefault();const {title,topic,project}=fields(e.currentTarget);update(i,{title,topic,project})}}>
+ <details><summary>Edit details</summary><form onSubmit={e=>{e.preventDefault();const {title,topic,project,...extra}=fields(e.currentTarget);update(i,{title,topic,project,extra,saved:!!extra.collection||i.saved})}}>
  <input required name="title" defaultValue={i.title}/><select name="topic" defaultValue={i.topic}>{[...topics,'Review'].map(t=><option key={t}>{t}</option>)}</select>
- <input name="project" placeholder="Project" defaultValue={i.project}/><button>Update</button></form></details>
+ <input name="project" placeholder="Project" defaultValue={i.project||suggest(i.title)}/>
+ <input name="collection" placeholder="Collection (auto-saves)" defaultValue={i.extra?.collection}/>
+ <input type="number" name="position" placeholder="Playlist order" defaultValue={i.extra?.position}/>
+ <textarea name="draft" placeholder="Private comment draft. Copy to the original to post." defaultValue={i.extra?.draft}/><button>Update</button></form></details>
  <footer><a target="_blank" rel="noreferrer" href={i.url}>Open original ↗</a>
+ <button onClick={()=>act('settings',{interests,following:toggle(following,i.creator)})}>{following.includes(i.creator)?'Unfollow':'Follow'}</button>
  <button onClick={()=>update(i,{saved:!i.saved})}>{i.saved?'Unsave':'Save'}</button>
  <button onClick={()=>update(i,{hidden:!i.hidden})}>{i.hidden?'Restore':'Hide'}</button></footer>
  </article>)}</main>
